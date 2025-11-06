@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Validation with Container Display</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 480px;
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    input[type="submit"] {
+      background-color: #007bff;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #0056b3;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .gender-group, .course-group {
+      margin-top: 5px;
+    }
+
+    .course-group label {
+      display: inline-block;
+      margin-right: 10px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    /* Data Container Section */
+    #dataContainer {
+      width: 90%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .data-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .data-card img {
+      width: 100px;
+      height: 100px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #ccc;
+    }
+
+    .data-details {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .data-details p {
+      margin: 3px 0;
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Student Registration Form</h2>
+    <form id="myForm" onsubmit="return validateForm(event)">
+
+      <!-- Name -->
+      <label for="name">Full Name:</label>
+      <input type="text" id="name" placeholder="Enter your name">
+      <div class="error" id="nameError"></div>
+
+      <!-- Email -->
+      <label for="email">Email:</label>
+      <input type="email" id="email" placeholder="Enter your email">
+      <div class="error" id="emailError"></div>
+
+      <!-- Password -->
+      <label for="password">Password:</label>
+      <input type="password" id="password" placeholder="Enter password">
+      <div class="error" id="passwordError"></div>
+
+      <!-- Mobile -->
+      <label for="mobile">Mobile No.:</label>
+      <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number">
+      <div class="error" id="mobileError"></div>
+
+      <!-- Gender -->
+      <label>Gender:</label>
+      <div class="gender-group">
+        <input type="radio" name="gender" value="Male"> Male
+        <input type="radio" name="gender" value="Female"> Female
+        <input type="radio" name="gender" value="Other"> Other
+      </div>
+      <div class="error" id="genderError"></div>
+
+      <!-- DOB -->
+      <label for="dob">Date of Birth:</label>
+      <input type="date" id="dob">
+      <div class="error" id="dobError"></div>
+
+      <!-- Subject -->
+      <label for="subject">Subject:</label>
+      <select id="subject">
+        <option value="">-- Select Subject --</option>
+        <option value="Math">Math</option>
+        <option value="Science">Science</option>
+        <option value="Computer">Computer</option>
+        <option value="English">English</option>
+      </select>
+      <div class="error" id="subjectError"></div>
+
+      <!-- Courses -->
+      <label>Courses:</label>
+      <div class="course-group">
+        <label><input type="checkbox" name="course" value="Python"> Python</label>
+        <label><input type="checkbox" name="course" value="JavaScript"> JavaScript</label>
+        <label><input type="checkbox" name="course" value="Django"> Django</label>
+        <label><input type="checkbox" name="course" value="React"> React</label>
+      </div>
+      <div class="error" id="courseError"></div>
+
+      <!-- Image Upload -->
+      <label for="image">Upload Image:</label>
+      <input type="file" id="image" accept="image/*">
+      <div class="error" id="imageError"></div>
+
+      <!-- Description -->
+      <label for="description">Description:</label>
+      <textarea id="description" rows="4" placeholder="Write about yourself..."></textarea>
+      <div class="error" id="descriptionError"></div>
+
+      <input type="submit" value="Submit">
+    </form>
+  </div>
+
+  <h2>Submitted Data</h2>
+  <div id="dataContainer"></div>
+
+  <script>
+    function validateForm(event) {
+      event.preventDefault(); // Stop form reload
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+      const gender = document.querySelector('input[name="gender"]:checked');
+      const dob = document.getElementById('dob').value;
+      const subject = document.getElementById('subject').value;
+      const courses = document.querySelectorAll('input[name="course"]:checked');
+      const image = document.getElementById('image').files[0];
+      const description = document.getElementById('description').value.trim();
+
+      const errorFields = ['name', 'email', 'password', 'mobile', 'gender', 'dob', 'subject', 'course', 'image', 'description'];
+      errorFields.forEach(id => document.getElementById(id + 'Error').innerHTML = '');
+
+      let valid = true;
+
+      if (name === '' || !/^[A-Za-z ]{3,30}$/.test(name)) { document.getElementById('nameError').innerHTML = 'Enter a valid name.'; valid = false; }
+      if (email === '' || !/^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) { document.getElementById('emailError').innerHTML = 'Enter valid email.'; valid = false; }
+      if (password.length < 6 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) { document.getElementById('passwordError').innerHTML = 'Password too weak.'; valid = false; }
+      if (!/^[0-9]{10}$/.test(mobile)) { document.getElementById('mobileError').innerHTML = 'Enter 10-digit number.'; valid = false; }
+      if (!gender) { document.getElementById('genderError').innerHTML = 'Select gender.'; valid = false; }
+      if (dob === '') { document.getElementById('dobError').innerHTML = 'Select DOB.'; valid = false; }
+      if (subject === '') { document.getElementById('subjectError').innerHTML = 'Select subject.'; valid = false; }
+      if (courses.length === 0) { document.getElementById('courseError').innerHTML = 'Select at least one course.'; valid = false; }
+      if (!image || !image.type.startsWith('image/')) { document.getElementById('imageError').innerHTML = 'Upload valid image.'; valid = false; }
+      if (description.length < 10) { document.getElementById('descriptionError').innerHTML = 'Description too short.'; valid = false; }
+
+      if (!valid) return false;
+
+      const courseList = Array.from(courses).map(c => c.value).join(', ');
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        const dataContainer = document.getElementById('dataContainer');
+
+        const card = document.createElement('div');
+        card.classList.add('data-card');
+        card.innerHTML = `
+          <img src="${e.target.result}" alt="User Image">
+          <div class="data-details">
+            <p><span class="highlight">Name:</span> ${name}</p>
+            <p><span class="highlight">Email:</span> ${email}</p>
+            <p><span class="highlight">Password:</span> ${password}</p>
+            <p><span class="highlight">Mobile:</span> ${mobile}</p>
+            <p><span class="highlight">Gender:</span> ${gender.value}</p>
+            <p><span class="highlight">DOB:</span> ${dob}</p>
+            <p><span class="highlight">Subject:</span> ${subject}</p>
+            <p><span class="highlight">Courses:</span> ${courseList}</p>
+            <p><span class="highlight">Description:</span> ${description}</p>
+          </div>
+        `;
+
+        dataContainer.appendChild(card);
+      };
+
+      reader.readAsDataURL(image);
+      document.getElementById('myForm').reset();
+      alert('Data added successfully!');
+      return false;
+    }
+  </script>
+
+</body>
+</html>
